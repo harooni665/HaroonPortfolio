@@ -1,0 +1,463 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Haroon Sajid | GIS Analyst &amp; WebGIS Developer</title>
+<meta name="description" content="Haroon Sajid, BS GIS undergraduate at PMAS Arid Agriculture University. GIS, remote sensing, WebGIS and GeoAI portfolio.">
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+<style>
+:root{--bg:#06070d;--ink:#f3eeea;--mute:#a79c97;--acc:#ff4d2e;--acc2:#ff9a3c;--glass:rgba(20,14,16,.6);--line:rgba(255,120,80,.18)}
+*{box-sizing:border-box}html{scroll-behavior:smooth}
+body{margin:0;font:16px/1.65 "Segoe UI",system-ui,sans-serif;background:radial-gradient(130% 90% at 50% 0%,#23244a 0%,#0c0d1c 58%,#06070d 100%) fixed;color:var(--ink);overflow-x:hidden}
+a{color:var(--acc2);text-decoration:none}
+#bg{position:fixed;inset:0;z-index:0;width:100%;height:100%;display:block;pointer-events:none}
+#glow{position:fixed;width:460px;height:460px;border-radius:50%;pointer-events:none;z-index:1;transform:translate(-50%,-50%);background:radial-gradient(circle,rgba(255,77,46,.10),transparent 65%);left:50%;top:50%}
+main,nav,footer{position:relative;z-index:2}
+nav{position:fixed;top:0;left:0;right:0;z-index:20;display:flex;justify-content:space-between;align-items:center;padding:14px 5vw;background:linear-gradient(#06070d99,transparent);pointer-events:none}nav a{pointer-events:auto}
+nav{transition:transform .45s ease,opacity .45s ease}nav.hide{transform:translateY(-110%);opacity:0}nav.hide a{pointer-events:none}nav .logo{font-weight:800;letter-spacing:.08em;color:var(--ink)}nav .logo b{color:var(--acc)}
+nav .links{display:flex;gap:22px;flex-wrap:wrap}nav .links a{color:var(--ink);font-size:14px;opacity:.8}nav .links a:hover{opacity:1;color:var(--acc)}
+section{min-height:100vh;display:flex;flex-direction:column;justify-content:center;padding:110px 7vw 70px;max-width:1200px;margin:auto}
+h2{font-size:clamp(1.8rem,4vw,2.8rem);margin:0 0 28px;letter-spacing:-.01em}
+h2 small{display:block;font:600 13px ui-monospace,Consolas,monospace;color:var(--acc);letter-spacing:.18em;margin-bottom:8px}
+.lead{color:var(--mute);max-width:620px;font-size:1.08rem}
+
+/* ---------- HERO (video style) ---------- */
+section.hero{position:relative;max-width:none;margin:0;padding:0;min-height:100vh;height:100vh;overflow:hidden;display:block}
+.giant{position:absolute;left:0;right:0;top:50%;margin-top:-.46em;text-align:center;white-space:nowrap;font:900 clamp(3rem,19.5vw,60rem)/.9 Impact,"Arial Black","Segoe UI Black",sans-serif;letter-spacing:-.01em;user-select:none;opacity:0;transition:transform .2s ease-out,opacity 1.8s ease}
+.giant.on{opacity:1}
+.giant span{display:block;-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;transition:opacity .9s ease}
+.giant .tan{background-image:linear-gradient(180deg,#d9c7a8 0%,#8a7d70 45%,rgba(60,50,70,0) 92%)}
+.giant .red{position:absolute;inset:0;opacity:0;background-image:linear-gradient(180deg,#ff3b1d 0%,#c7240f 42%,rgba(60,40,50,0) 92%)}
+.hero.revealed .giant .red{opacity:1}.hero.revealed .giant .tan{opacity:0}
+#loader{position:absolute;left:50%;top:46%;transform:translate(-50%,-50%);z-index:8;width:64px;height:64px;transition:opacity .6s}
+#loader svg{position:absolute;inset:0;transform:rotate(-90deg)}#loader circle{fill:none;stroke-width:2}#loader .bg{stroke:rgba(255,77,46,.22)}#loader .fg{stroke:#ff4d2e;stroke-linecap:round;stroke-dasharray:163.4;stroke-dashoffset:163.4}
+#loader b{position:absolute;inset:0;display:grid;place-items:center;font:500 12px ui-monospace,Consolas,monospace;letter-spacing:.08em;color:#fff}
+#loader.done{opacity:0;pointer-events:none}
+  background:linear-gradient(180deg,#ff3b1d 0%,#c7240f 42%,rgba(60,40,50,.0) 92%);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;transition:transform .2s ease-out;user-select:none}
+.stage{position:absolute;bottom:0;left:50%;transform:translateX(-50%);top:36vh;bottom:0;width:calc(64vh*460/566);max-width:96vw;-webkit-mask-image:linear-gradient(#000 88%,transparent);mask-image:linear-gradient(#000 88%,transparent)}
+.stage canvas,.stage img{position:absolute;inset:0;width:100%;height:100%}
+.stage img{object-fit:contain;opacity:0;transition:opacity .9s ease;filter:drop-shadow(0 0 1px #07040f) drop-shadow(0 0 1.5px #07040f) drop-shadow(0 0 2px #07040f) drop-shadow(0 0 3px rgba(7,4,15,.9)) drop-shadow(0 0 40px rgba(255,77,46,.25))}
+.stage canvas{transition:opacity .6s ease}
+.stage.revealed img{opacity:1}.stage.revealed canvas{opacity:0}
+#reveal{position:absolute;left:50%;bottom:3vh;transform:translateX(-50%);z-index:5;display:flex;align-items:center;gap:10px;padding:10px 22px;border-radius:99px;border:1px solid rgba(255,255,255,.28);background:rgba(10,10,16,.55);color:#fff;font:600 12px/1 ui-monospace,Consolas,monospace;letter-spacing:.22em;cursor:pointer;backdrop-filter:blur(10px);transition:.25s}
+#reveal:hover{border-color:var(--acc);box-shadow:0 0 26px rgba(255,77,46,.55)}
+#reveal i{width:8px;height:8px;border-radius:50%;background:var(--acc);box-shadow:0 0 10px var(--acc)}
+.heroinfo{position:absolute;left:5vw;bottom:9vh;z-index:6;max-width:340px}
+.heroinfo .tag{color:var(--acc);font:600 12px/1 ui-monospace,Consolas,monospace;letter-spacing:.2em;text-transform:uppercase}
+.heroinfo h1{font-size:clamp(1.6rem,3vw,2.3rem);margin:10px 0 6px;line-height:1.1}
+.heroinfo p{margin:0;color:var(--mute);font-size:.95rem}
+.btn{display:inline-block;margin:16px 10px 0 0;padding:10px 22px;border-radius:99px;border:1px solid var(--acc);color:var(--acc);font-weight:600;font-size:14px;transition:.25s}
+.btn.f{background:var(--acc);color:#fff}.btn:hover{box-shadow:0 0 26px rgba(255,77,46,.5);transform:translateY(-2px)}
+.heroside{position:absolute;right:5vw;bottom:9vh;z-index:6;text-align:right;color:var(--mute);font:12px/1.9 ui-monospace,Consolas,monospace;letter-spacing:.12em}
+.heroside b{display:block;color:var(--ink);font-size:1.5rem;letter-spacing:0;font-family:"Segoe UI",sans-serif}
+
+.glass{background:var(--glass);border:1px solid var(--line);border-radius:16px;padding:22px;backdrop-filter:blur(14px)}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:18px}
+.card{transition:transform .25s,border-color .25s,box-shadow .25s}
+.card:hover{border-color:var(--acc);box-shadow:0 0 40px rgba(255,77,46,.18);transform:translateY(-4px)}
+.card h3{margin:0 0 6px;font-size:1.1rem}.card p{margin:0;color:var(--mute);font-size:.94rem}
+.card img{width:100%;height:190px;object-fit:cover;border-radius:10px;margin-bottom:12px;background:#1a1216;transition:transform .4s}.card a.pic{display:block;overflow:hidden;border-radius:10px}.card a.pic:hover img{transform:scale(1.04)}.card.feature{grid-column:1/-1;display:grid;grid-template-columns:minmax(220px,.8fr) 1.3fr;gap:28px;align-items:center;border-color:rgba(255,120,80,.4)}.card.feature .pic img{height:480px;margin:0;object-position:center 58%}.card.feature h3{font-size:1.7rem;margin:6px 0 12px}.card.feature p{font-size:1rem}@media(max-width:800px){.card.feature{grid-template-columns:1fr}.card.feature .pic img{height:320px}}.card.animcard{grid-column:1/-1;border-color:rgba(255,154,60,.4)}
+.card.animcard h3{font-size:1.7rem;margin:6px 0 12px}.card.animcard>p{max-width:860px}.alist{margin:14px 0 0 20px;color:var(--mute);line-height:1.8}.alist b{color:var(--ink,#fff)}
+.vgrid{display:flex;flex-wrap:wrap;gap:16px;margin-top:20px}
+.vtile,.wtile{margin:0;height:340px;position:relative;border-radius:12px;overflow:hidden;background:#000;border:1px solid rgba(255,255,255,.14);box-shadow:0 14px 34px rgba(0,0,0,.5)}
+.vtile{aspect-ratio:var(--ar);cursor:pointer}.wtile{aspect-ratio:4/3}
+.vtile video,.wtile img{width:100%;height:100%;object-fit:contain;display:block;margin:0}
+.wtile a.pic{display:block;height:100%}
+.vtile figcaption,.wtile figcaption{position:absolute;left:0;right:0;bottom:0;padding:26px 12px 10px;font:600 11px ui-monospace,Consolas,monospace;letter-spacing:.08em;color:#fff;background:linear-gradient(transparent,rgba(0,0,0,.85));pointer-events:none}
+.vtile::after{content:"\25B6";position:absolute;top:10px;right:10px;width:28px;height:28px;border-radius:50%;display:grid;place-items:center;font-size:11px;background:rgba(8,8,14,.7);color:#fff;border:1px solid rgba(255,255,255,.25)}
+.vtile.playing::after{opacity:0}.vtile.playing:hover::after{opacity:.9;content:"II"}
+@media(max-width:700px){.vtile,.wtile{width:100%;height:auto}}
+.tags{margin-top:12px}.tags em{display:inline-block;font:600 11px ui-monospace,Consolas,monospace;font-style:normal;color:var(--acc2);border:1px solid var(--line);border-radius:99px;padding:3px 10px;margin:0 6px 6px 0}
+.card .n{font:600 12px ui-monospace,Consolas,monospace;color:var(--acc);letter-spacing:.15em;margin-bottom:8px;display:block}
+.chips span{display:inline-block;margin:0 8px 10px 0;padding:7px 16px;border:1px solid var(--line);border-radius:99px;background:var(--glass);font-size:14px;backdrop-filter:blur(8px);transition:.2s}
+.chips span:hover{border-color:var(--acc);color:var(--acc)}
+.skillgroup{margin-bottom:18px}.skillgroup h4{margin:0 0 10px;color:var(--mute);font:600 12px ui-monospace,Consolas,monospace;letter-spacing:.18em;text-transform:uppercase}
+#map{height:380px;border-radius:16px;border:1px solid var(--line)}
+.mapwrap{display:grid;grid-template-columns:1fr 300px;border:1px solid var(--line);border-radius:16px;overflow:hidden;background:var(--glass)}
+#map{height:460px;border:0;border-radius:0;background:#0b0c14}
+.mapside{padding:18px;display:flex;flex-direction:column;gap:10px;border-left:1px solid var(--line);background:rgba(10,8,14,.7)}
+.mapside .mh{font:600 12px ui-monospace,Consolas,monospace;letter-spacing:.18em;color:var(--acc);text-transform:uppercase;margin-bottom:4px}
+.place{display:flex;gap:12px;text-align:left;width:100%;padding:12px;border-radius:12px;border:1px solid var(--line);background:rgba(255,255,255,.03);color:var(--ink);cursor:pointer;font:inherit;transition:.2s}
+.place:hover,.place.on{border-color:var(--acc);background:rgba(255,77,46,.08)}
+.place .ic{flex:none;width:38px;height:38px;border-radius:50%;display:grid;place-items:center;font-size:18px;background:rgba(255,77,46,.15)}
+.place.work .ic{background:rgba(255,154,60,.18)}
+.place b{display:block;font-size:.95rem;line-height:1.3}.place span{color:var(--mute);font-size:.82rem}
+.place em{display:inline-block;font:600 10px ui-monospace,Consolas,monospace;font-style:normal;letter-spacing:.14em;color:var(--acc);margin-bottom:3px}
+.place.work em{color:var(--acc2)}
+.mapside .dist{margin-top:auto;font:12px/1.6 ui-monospace,Consolas,monospace;color:var(--mute);border-top:1px solid var(--line);padding-top:12px}.mapside .dist b{color:var(--acc2)}
+.mapside .fit{padding:9px;border-radius:10px;border:1px solid var(--line);background:transparent;color:var(--ink);cursor:pointer;font:600 12px ui-monospace,Consolas,monospace;letter-spacing:.12em}.mapside .fit:hover{border-color:var(--acc);color:var(--acc)}
+.pin{position:relative;width:42px;height:42px;display:grid;place-items:center;font-size:19px;border-radius:50% 50% 50% 0;transform:rotate(-45deg);background:var(--acc);box-shadow:0 6px 18px rgba(0,0,0,.6);border:2px solid #fff}
+.pin>i{transform:rotate(45deg);font-style:normal}.pin.work{background:var(--acc2)}
+.pin::after{content:"";position:absolute;inset:-10px;border-radius:50%;border:2px solid var(--acc);opacity:0;animation:pulse 2.2s infinite}.pin.work::after{border-color:var(--acc2)}
+@keyframes pulse{0%{transform:scale(.5);opacity:.8}100%{transform:scale(1.5);opacity:0}}
+.leaflet-popup-content-wrapper,.leaflet-popup-tip{background:rgba(14,10,16,.96);color:var(--ink);border:1px solid var(--line);box-shadow:0 10px 30px rgba(0,0,0,.5)}
+.leaflet-popup-content{margin:14px 16px;font:14px/1.5 "Segoe UI",sans-serif}.leaflet-popup-content b{display:block;font-size:15px}.leaflet-popup-content span{color:var(--mute)}
+.leaflet-popup-content .k{display:block;font:600 10px ui-monospace,Consolas,monospace;letter-spacing:.16em;color:var(--acc);margin-bottom:4px}
+.leaflet-container a.leaflet-popup-close-button{color:#fff}
+.coords{background:rgba(10,8,14,.85);color:#fff;font:11px ui-monospace,Consolas,monospace;padding:5px 10px;border-radius:8px;border:1px solid var(--line)}
+.distlabel{background:rgba(10,8,14,.9);color:#ffb08a;border:1px solid var(--line);font:600 11px ui-monospace,Consolas,monospace}
+@media(max-width:900px){.mapwrap{grid-template-columns:1fr}.mapside{border-left:0;border-top:1px solid var(--line)}#map{height:380px}}
+.grid{grid-template-columns:repeat(auto-fit,minmax(340px,1fr))}
+.card .pic{display:block;position:relative;aspect-ratio:16/10;background:#fff;border-radius:12px;overflow:hidden;border:1px solid rgba(255,255,255,.14);box-shadow:0 14px 34px rgba(0,0,0,.5);margin-bottom:14px;cursor:zoom-in}
+.card .pic.dk{background:#0b0d12}
+.card .pic img{width:100%;height:100%;object-fit:contain;object-position:center;margin:0;border-radius:0;transition:transform .5s}
+.card .pic:hover img{transform:scale(1.03)}
+.card .pic::after{content:"\2922  VIEW FULL MAP";position:absolute;right:10px;bottom:10px;padding:6px 12px;border-radius:99px;background:rgba(8,8,14,.82);color:#fff;font:600 10px ui-monospace,Consolas,monospace;letter-spacing:.14em;opacity:0;transform:translateY(6px);transition:.25s;border:1px solid rgba(255,255,255,.22)}
+.card .pic:hover::after{opacity:1;transform:none}
+.card.feature .pic{aspect-ratio:3/4;max-height:560px;margin-bottom:0}
+#lb{position:fixed;inset:0;z-index:100;display:none;flex-direction:column;background:rgba(5,5,10,.94);backdrop-filter:blur(8px)}
+#lb.open{display:flex}
+#lb .bar2{display:flex;justify-content:space-between;align-items:center;gap:16px;padding:14px 22px;border-bottom:1px solid var(--line)}
+#lb .cap{min-width:0}#lb .cap b{display:block;font-size:1.05rem}#lb .cap span{display:block;color:var(--mute);font-size:.85rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#lb button{background:transparent;border:1px solid var(--line);color:#fff;border-radius:99px;padding:8px 16px;cursor:pointer;font:600 12px ui-monospace,Consolas,monospace;letter-spacing:.1em}
+#lb button:hover{border-color:var(--acc);color:var(--acc)}
+#lb .stage2{flex:1;min-height:0;display:flex;align-items:center;justify-content:center;overflow:auto;padding:14px;position:relative}
+#lb img{max-width:100%;max-height:100%;object-fit:contain;background:#fff;border-radius:6px;box-shadow:0 20px 60px rgba(0,0,0,.6);cursor:zoom-in}
+#lb img.zoom{max-width:none;max-height:none;cursor:zoom-out}
+#lb .nv{position:absolute;top:50%;transform:translateY(-50%);width:46px;height:46px;padding:0;font-size:20px;border-radius:50%;background:rgba(8,8,14,.8)}
+#lb .prev{left:14px}#lb .next{right:14px}
+#lb .count{font:12px ui-monospace,Consolas,monospace;color:var(--mute)}
+.wip{display:inline-block;vertical-align:middle;margin-left:8px;padding:3px 10px;border-radius:99px;border:1px solid var(--acc2);color:var(--acc2);font:600 10px ui-monospace,Consolas,monospace;letter-spacing:.14em}
+.contact a.big{display:block;font-size:clamp(1.3rem,4vw,2.4rem);font-weight:700;margin:6px 0;word-break:break-all}
+footer{text-align:center;color:var(--mute);padding:34px;font-size:14px;border-top:1px solid var(--line);background:#06070dcc}
+.reveal{opacity:0;transform:translateY(34px);transition:opacity .8s,transform .8s}.reveal.in{opacity:1;transform:none}
+.bar{position:fixed;left:0;top:0;height:2px;background:linear-gradient(90deg,var(--acc),var(--acc2));z-index:30;width:0}
+@media(max-width:800px){nav .links{display:none}.heroinfo{left:5vw;right:5vw;bottom:2vh;max-width:none;z-index:6}.heroside{display:none}.stage{top:20vh;bottom:14vh;width:calc(66vh*460/566);max-width:96vw}#reveal{bottom:15vh}}
+@media(prefers-reduced-motion:reduce){.reveal{opacity:1;transform:none;transition:none}html{scroll-behavior:auto}}
+</style>
+</head>
+<body>
+<canvas id="bg"></canvas><div id="glow"></div><div class="bar" id="bar"></div>
+
+<nav id="nav" class="hide">
+  <div class="logo">HAROON<b>.</b>SAJID</div>
+  <div class="links"><a href="#home">Home</a><a href="#about">About</a><a href="#skills">Skills</a><a href="#projects">Projects</a><a href="#experience">Experience</a><a href="#map-sec">Map</a><a href="#contact">Contact</a></div>
+</nav>
+
+<main>
+<section id="home" class="hero">
+  <div class="giant" id="giant" aria-hidden="true"><span class="tan">GIS ANALYST</span><span class="red">GIS ANALYST</span></div>
+  <div id="loader"><svg viewBox="0 0 64 64"><circle class="bg" cx="32" cy="32" r="26"/><circle class="fg" id="ring" cx="32" cy="32" r="26"/></svg><b id="count">000</b></div>
+  <div class="stage" id="stage">
+    <canvas id="portrait"></canvas>
+    <img src="images/cutout.png?v=6" alt="Haroon Sajid">
+  </div>
+  <button id="reveal" type="button"><i></i><span id="revealTxt">REVEAL</span></button>
+</section>
+
+<section id="about">
+  <div class="reveal" style="margin-bottom:46px"><div class="tag" style="color:var(--acc);font:600 12px ui-monospace,Consolas,monospace;letter-spacing:.2em">GIS · REMOTE SENSING · WEBGIS · GEOAI</div><h1 style="font-size:clamp(2.2rem,6vw,4rem);margin:10px 0;line-height:1.05">Haroon Sajid</h1><p class="lead">5th-semester BS GIS undergraduate at PMAS Arid Agriculture University, Rawalpindi. GIS Analyst (part-time) at AI Geo Navigators, based in Islamabad.</p><a class="btn f" href="#projects">View projects</a><a class="btn" href="#contact">Get in touch</a></div>
+  <h2 class="reveal"><small>01 / ABOUT</small>Mapping the world, one point at a time</h2>
+  <div class="glass reveal" style="max-width:760px"><p style="margin:0">I am an undergraduate in Geographic Information Systems with a focus on agriculture, land use, flood modelling and environmental monitoring. I build maps and spatial analyses, and I use Python to turn real GIS data into animated maps. I am growing into WebGIS and AI-assisted geospatial workflows. I joined AI Geo Navigators as a GIS intern in June 2026 and have worked there part-time as a GIS Analyst since September 2026, learning professional GIS work on real projects, including network analysis and the company product SAIR.</p></div>
+</section>
+
+<section id="skills">
+  <h2 class="reveal"><small>02 / SKILLS</small>Toolbox</h2>
+  <div class="reveal">
+    <div class="skillgroup"><h4>GIS &amp; Remote Sensing</h4><div class="chips"><span>ArcGIS Pro</span><span>QGIS</span><span>ERDAS</span><span>Google Earth Engine</span><span>Spatial Analysis</span><span>Network Analysis</span><span>Cartography</span><span>LULC Classification</span><span>Terrain / Hydrology</span></div></div>
+    <div class="skillgroup"><h4>Programming &amp; Web</h4><div class="chips"><span>Python</span><span>JavaScript</span><span>Leaflet</span><span>Three.js</span><span>HTML / CSS</span><span>SQL / PostGIS</span><span>Git &amp; GitHub</span></div></div>
+    <div class="skillgroup"><h4>Focus</h4><div class="chips"><span>Flood Modelling</span><span>Agriculture GIS</span><span>GeoAI</span><span>Data Visualisation</span></div></div>
+  </div>
+</section>
+
+<section id="projects">
+  <h2 class="reveal"><small>03 / PROJECTS</small>Selected work</h2>
+  <div class="grid">
+    <!-- Maps are in /images. Click a map to open it full size. -->
+    <div class="glass card feature reveal"><a class="pic" href="images/project-soil-loss-2025.jpg" target="_blank" rel="noopener" title="Open full map"><img src="images/project-soil-loss-2025.jpg" alt="Soil Loss Erosion 2025, Khyber Pakhtunkhwa" loading="lazy"></a><div class="ftxt"><span class="n">FEATURED PROJECT</span><h3>Soil Erosion Assessment (RUSLE)</h3><p>A complete soil-loss study of Khyber Pakhtunkhwa built on the RUSLE model. Each factor was mapped separately: rainfall erosivity (R), soil erodibility (K), slope length and steepness (LS), land cover (C) and conservation practice (P). Together they give soil-loss and soil-loss-status maps for 2015, 2020 and 2025, so erosion can be compared across a decade.</p><p style="margin-top:10px">Final maps: <a href="images/project-soil-loss-2015.jpg" target="_blank" rel="noopener">2015</a> · <a href="images/project-soil-loss-2020.jpg" target="_blank" rel="noopener">2020</a> · <a href="images/project-soil-loss-2025.jpg" target="_blank" rel="noopener">2025</a></p><div class="tags"><em>RUSLE</em><em>Soil erosion</em><em>Raster modelling</em><em>ArcGIS Pro</em><em>2015 · 2020 · 2025</em></div></div></div>
+    <div class="glass card animcard reveal"><span class="n">FEATURED PROJECT</span><h3>GIS Animations with Python</h3><p>Animated maps built in Python from real geospatial data: river flow across the Indus basin, the Indus basin growing by elevation, Pakistan's rivers rising and falling, and a 3D terrain flyover of Gilgit from the Copernicus GLO-30 DEM. Each frame is rendered by code, so the same pipeline can be reused for other regions and datasets.</p><ul class="alist"><li><b>Indus river flow</b> through time, from real discharge data</li><li><b>Indus basin growth</b> by elevation</li><li><b>Pakistan's rivers</b> rising and falling, using GloFAS river discharge</li><li><b>Gilgit 3D terrain flyover</b> built on the Copernicus GLO-30 DEM</li></ul><div class="tags"><em>Python</em><em>Animation</em><em>Real GIS data</em><em>3D terrain</em><em>River networks</em></div></div>
+    <div class="glass card reveal"><span class="n">PROJECT 01</span><h3>Deforestation in Kalam, Swat</h3><p>Forest-loss change detection for Kalam, District Swat (2017 vs 2025) using true colour, false colour, NDVI and a forest-cover mask.</p><div class="tags"><em>Sentinel-2</em><em>NDVI</em><em>Change detection</em><em>ArcGIS Pro</em></div></div>
+    <div class="glass card reveal"><span class="n">PROJECT 02</span><h3>Heat Risk Vulnerability</h3><p>Heat-risk vulnerability maps for 2010–2015 and 2020–2025, plus a change map showing where risk decreased or strongly increased.</p><div class="tags"><em>Remote sensing</em><em>Risk modelling</em><em>ArcGIS Pro</em></div></div>
+    <div class="glass card reveal"><span class="n">PROJECT 03</span><h3>LULC Prediction 2030 &amp; 2035</h3><p>Land use / land cover for 2020 and 2025, with predicted 2030 and 2035 maps across six classes.</p><div class="tags"><em>LULC</em><em>Prediction</em><em>Urban growth</em></div></div>
+    <div class="glass card reveal"><span class="n">PROJECT 04</span><h3>Meteorological Drought: SPI &amp; SPEI</h3><p>Drought indices for Punjab: the worst year (2002) compared with December 2024, using SPI-6 and SPEI-6.</p><div class="tags"><em>SPI</em><em>SPEI</em><em>Climate data</em></div></div>
+    <div class="glass card reveal"><span class="n">PROJECT 05</span><h3>Dubai LULC 2016 vs 2024</h3><p>Land use / land cover comparison of Dubai between 2016 and 2024.</p><div class="tags"><em>LULC</em><em>Change analysis</em><em>Cartography</em></div></div>
+    <div class="glass card reveal"><span class="n">PROJECT 06</span><h3>Watershed Delineation</h3><p>DEM-based watershed and stream-network delineation in ArcGIS Pro using the hydrology toolset: fill sinks, flow direction, flow accumulation, stream order and watershed extraction. Final maps will be added here.</p><div class="tags"><em>ArcGIS Pro</em><em>Hydrology</em><em>DEM</em><em>Watershed</em></div></div>
+  </div>
+</section>
+
+<section id="experience">
+  <h2 class="reveal"><small>04 / EXPERIENCE</small>Work &amp; education</h2>
+  <div class="grid">
+    <div class="glass card reveal"><span class="n">AI GEO NAVIGATORS · ISLAMABAD (I-8/4)</span><h3>GIS Analyst <span style="color:var(--mute);font-weight:500">· Part-time</span></h3><p><b style="color:var(--acc2)">Sep 2026 – Present</b><br>Spatial data preparation, mapping, network analysis and AI-assisted geospatial analysis. Contributed to the company's product SAIR.</p><h3 style="margin-top:20px">GIS Intern <span style="color:var(--mute);font-weight:500">· Internship</span></h3><p><b style="color:var(--acc2)">Jun 2026 – Aug 2026 · 3 months</b><br>Joined through a 3-month internship, learning professional GIS workflows on real projects before moving into the part-time analyst role.</p></div>
+    <div class="glass card reveal"><span class="n">PRODUCT · AI GEO NAVIGATORS</span><h3>SAIR</h3><p>A geospatial platform launched by AI Geo Navigators together with Bahria University, focused on tourism planning with geographic information. I worked on it as part of the AI Geo Navigators team. <a href="https://www.app.com.pk/?p=1309861" target="_blank" rel="noopener">Launch news (APP)</a></p><div class="tags"><em>WebGIS</em><em>Tourism planning</em><em>Network analysis</em></div></div>
+    <div class="glass card reveal"><span class="n">EDUCATION</span><h3>BS Geographic Information Systems</h3><p>PMAS Arid Agriculture University, Rawalpindi · currently in 5th semester.</p></div>
+  </div>
+</section>
+
+<section id="map-sec" style="min-height:auto;padding-top:60px">
+  <h2 class="reveal"><small>05 / LOCATIONS</small>Where I study &amp; work</h2>
+  <div class="mapwrap reveal"><div id="map"></div><aside class="mapside" id="mapside"><div class="mh">Places</div></aside></div>
+</section>
+
+<section id="contact" class="contact">
+  <h2 class="reveal"><small>06 / CONTACT</small>Let's build something</h2>
+  <div class="reveal">
+    <a class="big" href="mailto:haroonsajid704@gmail.com">haroonsajid704@gmail.com</a>
+    <a class="big" href="https://github.com/harooni665" target="_blank" rel="noopener">github.com/harooni665</a>
+    <a class="big" href="https://www.linkedin.com/in/haroon-sajid-924173336" target="_blank" rel="noopener">linkedin.com/in/haroon-sajid</a>
+    <p class="lead">Islamabad, Pakistan</p>
+  </div>
+</section>
+</main>
+
+<footer>© <span id="y"></span> Haroon Sajid · Built with Three.js &amp; Leaflet</footer>
+
+<div id="lb" role="dialog" aria-modal="true" aria-label="Map viewer"><div class="bar2"><div class="cap"><b id="lbT"></b><span id="lbD"></span></div><div style="display:flex;gap:12px;align-items:center"><span class="count" id="lbN"></span><button id="lbX" type="button">CLOSE ✕</button></div></div><div class="stage2"><button class="nv prev" id="lbP" type="button" aria-label="Previous">‹</button><img id="lbI" alt=""><button class="nv next" id="lbF" type="button" aria-label="Next">›</button></div></div>
+<script src="images/portrait-points.js?v=4"></script>
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js"}}</script>
+<script type="module">
+import * as THREE from 'three';
+document.getElementById('y').textContent=new Date().getFullYear();
+
+/* ---------- Leaflet map: education + workplace (dark mode only) ---------- */
+// Exact coordinates (copied from Google Maps). To change one: right-click the spot, click the
+// coordinates to copy them, then paste lat / lng below.
+const PLACES=[
+  {type:'edu', kind:'EDUCATION',icon:'🎓',name:'PMAS Arid Agriculture University',sub:'BS Geographic Information Systems · 5th semester',note:'Murree Road, Shamsabad, Rawalpindi',lat:33.648991084585454,lng:73.08541369601107},
+  {type:'work',kind:'WORKPLACE', icon:'💼',name:'AI Geo Navigator',sub:'GIS Analyst (part-time) · I-8 branch',note:'I-8/4, Islamabad',lat:33.66464552810939,lng:73.08320616718086}
+];
+const map=L.map('map',{scrollWheelZoom:false,zoomControl:true});
+// dark basemap + its place-name labels
+L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Dark_Gray_Base/MapServer/tile/{z}/{y}/{x}',{maxZoom:16,attribution:'Tiles © Esri'}).addTo(map);
+L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Dark_Gray_Reference/MapServer/tile/{z}/{y}/{x}',{maxZoom:16}).addTo(map);
+L.control.scale({imperial:false,position:'bottomleft'}).addTo(map);
+const hav=(a,b)=>{const R=6371,t=x=>x*Math.PI/180,dLat=t(b.lat-a.lat),dLng=t(b.lng-a.lng),h=Math.sin(dLat/2)**2+Math.cos(t(a.lat))*Math.cos(t(b.lat))*Math.sin(dLng/2)**2;return 2*R*Math.asin(Math.sqrt(h))};
+const markers=PLACES.map(p=>{
+  const m=L.marker([p.lat,p.lng],{icon:L.divIcon({className:'',html:`<div class="pin ${p.type}"><i>${p.icon}</i></div>`,iconSize:[42,42],iconAnchor:[8,40],popupAnchor:[14,-38]}),title:p.name}).addTo(map);
+  m.bindPopup(`<span class="k">${p.kind}</span><b>${p.name}</b><span>${p.sub}</span><br><span>📍 ${p.note}</span>`);
+  return m});
+const km=hav(PLACES[0],PLACES[1]);   // straight-line distance, shown as a secondary figure
+// Real driving route (OpenStreetMap road network via OSRM): d = metres, t = seconds, c = [lng,lat] vertices
+const ROUTE={"d":3416.2,"t":344.1,"c":[[73.08536,33.64891],[73.08539,33.6489],[73.08562,33.64879],[73.08635,33.64843],[73.08687,33.64818],[73.08741,33.64866],[73.08781,33.64904],[73.08791,33.64914],[73.08835,33.64949],[73.08844,33.64957],[73.08846,33.64958],[73.08847,33.64959],[73.0885,33.64962],[73.08857,33.64967],[73.08859,33.64969],[73.08865,33.64975],[73.08872,33.64982],[73.08877,33.64987],[73.08886,33.64997],[73.08906,33.65013],[73.08895,33.65062],[73.08895,33.65067],[73.08898,33.65067],[73.0891,33.65083],[73.08914,33.65089],[73.08929,33.65112],[73.08933,33.65118],[73.08934,33.6512],[73.08949,33.65145],[73.08953,33.65152],[73.08957,33.65158],[73.08959,33.6516],[73.08966,33.65169],[73.08971,33.65174],[73.08985,33.65188],[73.09,33.65207],[73.09015,33.65229],[73.09023,33.65241],[73.09026,33.65245],[73.09035,33.65293],[73.09046,33.65315],[73.09053,33.65328],[73.09058,33.65338],[73.09085,33.65354],[73.09104,33.65363],[73.09114,33.65367],[73.09135,33.65378],[73.09145,33.65383],[73.09148,33.65385],[73.09156,33.65392],[73.09179,33.65409],[73.09202,33.65426],[73.0921,33.65433],[73.09232,33.65453],[73.09241,33.65461],[73.09171,33.65557],[73.09163,33.6557],[73.09155,33.65582],[73.09154,33.65594],[73.09151,33.65634],[73.09148,33.65657],[73.09139,33.65693],[73.09124,33.65716],[73.09124,33.65733],[73.09137,33.65782],[73.09118,33.65818],[73.09091,33.65854],[73.09079,33.65891],[73.09067,33.65924],[73.0906,33.6594],[73.09059,33.65946],[73.0906,33.65948],[73.0906,33.65958],[73.09031,33.65997],[73.09007,33.66043],[73.09002,33.66049],[73.08995,33.66057],[73.08959,33.66085],[73.08904,33.66147],[73.08872,33.66175],[73.08852,33.66188],[73.08816,33.66209],[73.08773,33.66232],[73.08619,33.6632],[73.0859,33.66334],[73.08579,33.66338],[73.08574,33.66339],[73.08568,33.6634],[73.08563,33.66341],[73.08555,33.66341],[73.08549,33.66341],[73.08544,33.66341],[73.08536,33.6634],[73.08529,33.66339],[73.08512,33.66331],[73.08494,33.66323],[73.08476,33.66313],[73.08437,33.66293],[73.08381,33.66261],[73.08352,33.66246],[73.08335,33.66236],[73.08234,33.66177],[73.082,33.66154],[73.08192,33.6615],[73.08128,33.66107],[73.08119,33.66101],[73.08114,33.66098],[73.08105,33.6611],[73.08088,33.66131],[73.08035,33.66202],[73.0805,33.6621],[73.0807,33.66184],[73.08119,33.6621],[73.08142,33.66223],[73.08151,33.66229],[73.08159,33.66239],[73.08172,33.66253],[73.08175,33.66256],[73.08188,33.66279],[73.08206,33.66312],[73.08214,33.66325],[73.08237,33.66363],[73.08243,33.66372],[73.08263,33.66403],[73.08272,33.6642],[73.08286,33.66438],[73.08294,33.66461],[73.08319,33.66459],[73.08322,33.66463]]};
+const rl=ROUTE.c.map(([x,y])=>[y,x]);
+const rKm=ROUTE.d/1000,rMin=Math.max(1,Math.round(ROUTE.t/60));
+L.polyline(rl,{color:'#ff4d2e',weight:12,opacity:.18,lineCap:'round',lineJoin:'round'}).addTo(map);
+L.polyline(rl,{color:'#ff9a3c',weight:4,opacity:1,lineCap:'round',lineJoin:'round'}).addTo(map);
+L.tooltip({permanent:true,direction:'top',className:'distlabel',offset:[0,-6]}).setLatLng(rl[Math.floor(rl.length/2)]).setContent(rKm.toFixed(1)+' km · ~'+rMin+' min by road').addTo(map);
+const bounds=L.latLngBounds(rl).extend([PLACES[0].lat,PLACES[0].lng]).extend([PLACES[1].lat,PLACES[1].lng]);
+const fit=()=>map.fitBounds(bounds,{padding:[90,90],maxZoom:13});fit();
+// live coordinate readout
+const CoordCtl=L.Control.extend({options:{position:'bottomright'},onAdd(){this._d=L.DomUtil.create('div','coords');this._d.textContent='Move over the map';return this._d}});
+const cc=new CoordCtl().addTo(map);
+map.on('mousemove',e=>{cc._d.textContent=e.latlng.lat.toFixed(4)+'°N  '+e.latlng.lng.toFixed(4)+'°E'});
+// side list
+const side=document.getElementById('mapside');
+PLACES.forEach((p,i)=>{const b=document.createElement('button');b.className='place '+p.type;b.type='button';
+  b.innerHTML=`<div class="ic">${p.icon}</div><div><em>${p.kind}</em><b>${p.name}</b><span>${p.sub}<br>${p.note}</span></div>`;
+  b.onclick=()=>{side.querySelectorAll('.place').forEach(x=>x.classList.remove('on'));b.classList.add('on');map.flyTo([p.lat,p.lng],15,{duration:1.4});setTimeout(()=>markers[i].openPopup(),1500)};
+  side.appendChild(b)});
+const fb=document.createElement('button');fb.className='fit';fb.type='button';fb.textContent='SHOW BOTH PLACES';
+fb.onclick=()=>{side.querySelectorAll('.place').forEach(x=>x.classList.remove('on'));map.closePopup();map.flyToBounds(bounds,{padding:[90,90],maxZoom:13,duration:1.2})};side.appendChild(fb);
+const dd=document.createElement('div');dd.className='dist';dd.innerHTML=`By road<br><b>${rKm.toFixed(1)} km</b> · about <b>${rMin} min</b> drive<br><span style="opacity:.7">${km.toFixed(1)} km in a straight line</span>`;side.appendChild(dd);
+setTimeout(()=>{map.invalidateSize();fit()},700);
+/* ---------- map viewer (lightbox) ---------- */
+const pics=[...document.querySelectorAll('.card a.pic')];
+const lb=document.getElementById('lb'),lbI=document.getElementById('lbI');let cur=0;
+function lbShow(i){cur=(i+pics.length)%pics.length;const a=pics[cur],card=a.closest('.card');
+  lbI.classList.remove('zoom');lbI.src=a.getAttribute('href');lbI.alt=card.querySelector('h3').textContent;
+  document.getElementById('lbT').textContent=card.querySelector('h3').textContent;
+  document.getElementById('lbD').textContent=(card.querySelector('p')||{textContent:''}).textContent.split('Compare')[0].split('Final maps')[0].trim();
+  document.getElementById('lbN').textContent=(cur+1)+' / '+pics.length}
+function lbOpen(i){lbShow(i);lb.classList.add('open');document.body.style.overflow='hidden'}
+function lbClose(){lb.classList.remove('open');document.body.style.overflow=''}
+pics.forEach((a,i)=>a.addEventListener('click',e=>{e.preventDefault();lbOpen(i)}));
+document.getElementById('lbX').onclick=lbClose;document.getElementById('lbP').onclick=()=>lbShow(cur-1);document.getElementById('lbF').onclick=()=>lbShow(cur+1);
+lbI.onclick=()=>lbI.classList.toggle('zoom');
+lb.addEventListener('click',e=>{if(e.target.classList.contains('stage2'))lbClose()});
+addEventListener('keydown',e=>{if(!lb.classList.contains('open'))return;if(e.key==='Escape')lbClose();if(e.key==='ArrowLeft')lbShow(cur-1);if(e.key==='ArrowRight')lbShow(cur+1)});
+/* ---------- animation tiles: play when visible, click to pause/play ---------- */
+const vio=new IntersectionObserver(es=>es.forEach(e=>{const t=e.target,v=t.querySelector('video');if(e.isIntersecting&&!t.dataset.paused&&!matchMedia('(prefers-reduced-motion: reduce)').matches){v.play().then(()=>t.classList.add('playing')).catch(()=>{})}else{v.pause();t.classList.remove('playing')}}),{threshold:.5});
+document.querySelectorAll('.vtile').forEach(t=>{const v=t.querySelector('video');vio.observe(t);t.addEventListener('click',()=>{if(v.paused){delete t.dataset.paused;v.play().then(()=>t.classList.add('playing'))}else{t.dataset.paused='1';v.pause();t.classList.remove('playing')}})});
+
+/* ---------- menu: hidden on the front page, slides in when you scroll back up ---------- */
+const navEl=document.getElementById('nav');let lastY=0;
+addEventListener('scroll',()=>{const y=scrollY,pastHero=y>innerHeight*.85;navEl.classList.toggle('hide',!pastHero||y>lastY+4);if(Math.abs(y-lastY)>4)lastY=y},{passive:true});
+
+/* ---------- reveal on scroll ---------- */
+const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting)e.target.classList.add('in')}),{threshold:.15});
+document.querySelectorAll('.reveal').forEach(el=>io.observe(el));
+
+/* ---------- HERO: loader -> burst -> portrait of particles ---------- */
+if('scrollRestoration' in history)history.scrollRestoration='manual';
+scrollTo(0,0);
+const PD=window.PORTRAIT;
+const hero=document.getElementById('home'),stage=document.getElementById('stage'),pc=document.getElementById('portrait'),pctx=pc.getContext('2d');
+const btn=document.getElementById('reveal'),btnTxt=document.getElementById('revealTxt'),giant=document.getElementById('giant');
+const loader=document.getElementById('loader'),ring=document.getElementById('ring'),count=document.getElementById('count');
+const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+let revealed=false,go=null;               // go = time the burst starts
+btn.style.opacity=0;btn.style.pointerEvents='none';btn.style.transition='opacity 1s';
+// loader ring 000 -> 100
+(function(){const D=reduce?1:1700,t0=performance.now();
+  function step(now){const p=Math.min(1,(now-t0)/D),e=1-Math.pow(1-p,2);
+    count.textContent=String(Math.round(e*100)).padStart(3,'0');ring.style.strokeDashoffset=163.4*(1-e);
+    if(p<1)requestAnimationFrame(step);else setTimeout(()=>{loader.classList.add('done');go=performance.now();giant.classList.add('on');setTimeout(()=>{btn.style.opacity=1;btn.style.pointerEvents='auto'},reduce?0:2300)},reduce?0:350)}
+  requestAnimationFrame(step)})();
+if(PD){
+  
+  const n=PD.p.length;
+  const bx=new Float32Array(n),by=new Float32Array(n),X=new Float32Array(n),Y=new Float32Array(n),VX=new Float32Array(n),VY=new Float32Array(n);
+  const TX=new Float32Array(n),TY=new Float32Array(n),SX=new Float32Array(n),SY=new Float32Array(n),DL=new Float32Array(n),KS=new Float32Array(n);
+  const JX=new Float32Array(n),JY=new Float32Array(n);let sil=null,silA=0,ox=0,oy=0;const cimg=new Image();cimg.src='images/cutout.png?v=6';cimg.onload=()=>{if(W)buildSil()};
+  const cols=['#4a0a07','#8c1709','#c9260f','#ff4219','#ff7126','#ffbf84'];
+  const lists=[[],[],[],[],[],[]];
+  for(let i=0;i<n;i++){const q=PD.p[i];bx[i]=q[0];by[i]=q[1];
+    const l=q[2]/255,e=q[3];
+    const b=e===2?5:e===1?4:Math.min(3,Math.floor(l*3.2+Math.random()*1.1));
+    lists[b].push(i);JX[i]=(Math.random()-.5)*1.7;JY[i]=(Math.random()-.5)*1.7;DL[i]=Math.pow(Math.random(),1.4)*1.1;KS[i]=.007+Math.random()*.016}
+  let W=0,H=0,dpr=1,k=1,bursted=false;
+  function buildSil(){const o=document.createElement('canvas');o.width=W;o.height=H;const x=o.getContext('2d');
+    x.drawImage(cimg,ox,oy,PD.w*k,PD.h*k);x.globalCompositeOperation='source-in';x.fillStyle='#2b080d';x.fillRect(0,0,W,H);sil=o}
+  function fit(){dpr=Math.min(devicePixelRatio||1,2);const r=pc.getBoundingClientRect();W=pc.width=Math.max(2,Math.round(r.width*dpr));H=pc.height=Math.max(2,Math.round(r.height*dpr));
+    k=Math.min(W/PD.w,H/PD.h);ox=(W-PD.w*k)/2;oy=H-PD.h*k;
+    for(let i=0;i<n;i++){TX[i]=ox+(bx[i]+JX[i])*k;TY[i]=oy+(by[i]+JY[i])*k;SX[i]=TX[i]+(Math.random()-.5)*W*1.7;SY[i]=TY[i]+(Math.random()-.5)*H*.55-H*.08}
+    if(cimg.complete&&cimg.naturalWidth)buildSil()}
+  function burst(){ // volcano: everything leaves one point at the neck and sprays up/out
+    for(let i=0;i<n;i++){const a=-Math.PI/2+(Math.random()-.5)*2.6,s=(3+Math.pow(Math.random(),.6)*26)*dpr;
+      X[i]=W*.5+(Math.random()-.5)*10*dpr;Y[i]=H*.5+(Math.random()-.5)*10*dpr;VX[i]=Math.cos(a)*s;VY[i]=Math.sin(a)*s}bursted=true}
+  fit();addEventListener('resize',fit);
+  const m={x:-9999,y:-9999};
+  stage.addEventListener('pointermove',e=>{const r=pc.getBoundingClientRect();m.x=(e.clientX-r.left)*dpr;m.y=(e.clientY-r.top)*dpr});
+  stage.addEventListener('pointerleave',()=>{m.x=m.y=-9999});
+  let visible=true;new IntersectionObserver(es=>{visible=es[0].isIntersecting}).observe(hero);
+  let last=performance.now();const step=innerWidth<700?2:1;
+  function tick(now){
+    requestAnimationFrame(tick);
+    if(!visible||go===null)return;
+    if(!bursted)burst();
+    const t=(now-go)/1000,dt=Math.min(2,(now-last)/16.67);last=now;
+    const R=80*dpr,R2=R*R,damp=Math.pow(.9,dt);
+    pctx.clearRect(0,0,W,H);
+    const silT=revealed?0:Math.max(0,Math.min(1,(t-.5)/1.3));silA+=(silT-silA)*.12*dt;if(sil&&silA>.01){pctx.globalAlpha=silA*.96;pctx.drawImage(sil,0,0);pctx.globalAlpha=1}
+    const ready=reduce?1e9:t;
+    for(let i=0;i<n;i+=step){
+      if(ready<DL[i])continue;
+      let gx=revealed?SX[i]:TX[i],gy=revealed?SY[i]:TY[i];
+      if(!revealed&&!reduce){gx+=Math.sin(t*1.5+i)*.8*dpr;gy+=Math.cos(t*1.2+i*1.7)*.8*dpr}
+      const kk=KS[i]*dt;
+      VX[i]+=(gx-X[i])*kk;VY[i]+=(gy-Y[i])*kk;
+      const dx=X[i]-m.x,dy=Y[i]-m.y,d2=dx*dx+dy*dy;
+      if(d2<R2&&d2>1){const d=Math.sqrt(d2),f=(1-d/R)*3.6*dt;VX[i]+=dx/d*f;VY[i]+=dy/d*f}
+      VX[i]*=damp;VY[i]*=damp;X[i]+=VX[i]*dt;Y[i]+=VY[i]*dt;
+    }
+    pctx.globalCompositeOperation='lighter';
+    const s=Math.max(1,1.05*dpr);
+    for(let b=0;b<6;b++){pctx.fillStyle=cols[b];pctx.globalAlpha=b>=4?.95:.85;const L=lists[b];
+      for(let j=0;j<L.length;j+=step){const i=L[j];if(ready<DL[i])continue;pctx.fillRect(X[i],Y[i],s,s)}}
+    pctx.globalAlpha=1;pctx.globalCompositeOperation='source-over';
+  }
+  requestAnimationFrame(tick);
+  if(reduce){fit();for(let i=0;i<n;i++){X[i]=TX[i];Y[i]=TY[i]}bursted=true}
+}
+btn.addEventListener('click',()=>{revealed=!revealed;stage.classList.toggle('revealed',revealed);hero.classList.toggle('revealed',revealed);btnTxt.textContent=revealed?'BACK TO DOT':'REVEAL'});
+addEventListener('pointermove',e=>{giant.style.transform=`translate(${(e.clientX/innerWidth-.5)*-18}px,${(e.clientY/innerHeight-.5)*-10}px)`});
+const glow=document.getElementById('glow');
+addEventListener('pointermove',e=>{glow.style.left=e.clientX+'px';glow.style.top=e.clientY+'px'});
+/* ---------- 3D particle background (appears after the hero) ---------- */
+const canvas=document.getElementById('bg');
+const renderer=new THREE.WebGLRenderer({canvas,antialias:true,alpha:true});
+renderer.setPixelRatio(Math.min(devicePixelRatio,2));
+const scene=new THREE.Scene();
+const camera=new THREE.PerspectiveCamera(55,1,.1,100);camera.position.set(0,0,10);
+const N=innerWidth<700?9000:20000;
+const rnd=Math.random;
+function sphere(r){const a=new Float32Array(N*3),g=Math.PI*(3-Math.sqrt(5));
+  for(let i=0;i<N;i++){const y=1-2*(i+.5)/N,rr=Math.sqrt(1-y*y),t=g*i;
+    const k=1+.06*Math.sin(5*y+3*Math.cos(t*.9))*Math.cos(4*t);
+    a.set([Math.cos(t)*rr*r*k,y*r*k,Math.sin(t)*rr*r*k],i*3)}return a}
+function terrain(){const a=new Float32Array(N*3);
+  for(let i=0;i<N;i++){const x=(rnd()-.5)*15,z=(rnd()-.5)*9;
+    const y=Math.sin(x*.7)*.9+Math.cos(z*.9+x*.3)*.7+Math.sin(x*1.9+z*1.3)*.25-1.2;
+    a.set([x,y,z-1],i*3)}return a}
+function helix(){const a=new Float32Array(N*3);
+  for(let i=0;i<N;i++){const s=i%2,t=(i/N)*28,rad=2+rnd()*.25;
+    const ang=t+s*Math.PI;a.set([Math.cos(ang)*rad+(rnd()-.5)*.1,(t/28-.5)*10,Math.sin(ang)*rad],i*3)}return a}
+function galaxy(){const a=new Float32Array(N*3);
+  for(let i=0;i<N;i++){const arm=i%3,r=Math.pow(rnd(),.7)*6.5,ang=r*.9+arm*Math.PI*2/3+(rnd()-.5)*.5;
+    a.set([Math.cos(ang)*r,(rnd()-.5)*.5*(1-r/8),Math.sin(ang)*r],i*3)}return a}
+const T=[sphere(3.2),terrain(),helix(),galaxy()];
+const geo=new THREE.BufferGeometry();
+geo.setAttribute('position',new THREE.BufferAttribute(T[0],3));
+T.forEach((t,i)=>geo.setAttribute('t'+i,new THREE.BufferAttribute(t,3)));
+const seed=new Float32Array(N);for(let i=0;i<N;i++)seed[i]=rnd();
+geo.setAttribute('aSeed',new THREE.BufferAttribute(seed,1));
+const mat=new THREE.ShaderMaterial({
+  transparent:true,depthWrite:false,blending:THREE.AdditiveBlending,
+  uniforms:{uP:{value:0},uTime:{value:0},uFade:{value:0},uPx:{value:renderer.getPixelRatio()},uMouse:{value:new THREE.Vector2()}},
+  vertexShader:`
+    attribute vec3 t0;attribute vec3 t1;attribute vec3 t2;attribute vec3 t3;attribute float aSeed;
+    uniform float uP,uTime,uPx;uniform vec2 uMouse;varying float vH;varying float vS;
+    vec3 pick(int i){if(i==0)return t0;if(i==1)return t1;if(i==2)return t2;return t3;}
+    void main(){
+      float p=clamp(uP,0.,2.9999);int i=int(floor(p));float f=fract(p);
+      f=f*f*(3.-2.*f);f=clamp((f*1.6)-aSeed*.6,0.,1.);
+      vec3 pos=mix(pick(i),pick(i+1),f);
+      float w=sin(uTime*.8+aSeed*40.)*.035+sin(uTime*.3+pos.y*2.)*.02;
+      pos+=normalize(pos+.001)*w;
+      vec4 mv=modelViewMatrix*vec4(pos,1.);
+      vec4 cp=projectionMatrix*mv;vec2 ndc=cp.xy/cp.w;
+      float d=distance(ndc,uMouse);
+      mv.xy+=normalize(ndc-uMouse+.0001)*smoothstep(.35,0.,d)*.5;
+      gl_Position=projectionMatrix*mv;
+      gl_PointSize=(1.5+aSeed*2.2)*uPx*(9./-mv.z);
+      vH=pos.y;vS=aSeed;
+    }`,
+  fragmentShader:`
+    uniform float uFade;varying float vH;varying float vS;
+    void main(){
+      vec2 c=gl_PointCoord-.5;float d=length(c);if(d>.5)discard;
+      float a=smoothstep(.5,0.,d);
+      vec3 r=vec3(1.,.28,.15),o=vec3(1.,.62,.2);
+      vec3 col=mix(r,o,clamp(vH*.15+.5+vS*.3,0.,1.));
+      gl_FragColor=vec4(col,a*.8*uFade);
+    }`
+});
+const points=new THREE.Points(geo,mat);points.frustumCulled=false;scene.add(points);
+function resize(){renderer.setSize(innerWidth,innerHeight,false);camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix()}
+addEventListener('resize',resize);resize();
+const mouse={x:0,y:0,sx:0,sy:0};
+addEventListener('pointermove',e=>{mouse.x=e.clientX/innerWidth*2-1;mouse.y=-(e.clientY/innerHeight*2-1)});
+let prog=0,target=0;const bar=document.getElementById('bar');
+function onScroll(){const m=document.documentElement.scrollHeight-innerHeight;const r=m>0?scrollY/m:0;target=r*3;bar.style.width=(r*100)+'%'}
+addEventListener('scroll',onScroll,{passive:true});onScroll();
+const clock=new THREE.Clock();
+function frame(){
+  const t=clock.getElapsedTime();
+  prog+=(target-prog)*.06;mat.uniforms.uP.value=prog;mat.uniforms.uTime.value=reduce?0:t;
+  // fade the background in only once the hero has scrolled away
+  const hv=Math.min(1,scrollY/(innerHeight*.9));mat.uniforms.uFade.value=hv*hv;
+  mouse.sx+=(mouse.x-mouse.sx)*.05;mouse.sy+=(mouse.y-mouse.sy)*.05;
+  mat.uniforms.uMouse.value.set(mouse.sx,mouse.sy);
+  points.rotation.y=(reduce?0:t*.08)+mouse.sx*.35;points.rotation.x=mouse.sy*.18;
+  renderer.render(scene,camera);requestAnimationFrame(frame);
+}
+frame();
+</script>
+</body>
+</html>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+

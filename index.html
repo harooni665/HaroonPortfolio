@@ -141,7 +141,7 @@ footer{text-align:center;color:var(--mute);padding:34px;font-size:14px;border-to
   <div id="loader"><svg viewBox="0 0 64 64"><circle class="bg" cx="32" cy="32" r="26"/><circle class="fg" id="ring" cx="32" cy="32" r="26"/></svg><b id="count">000</b></div>
   <div class="stage" id="stage">
     <canvas id="portrait"></canvas>
-    <img src="images/cutout.png?v=6" alt="Haroon Sajid">
+    <img src="cutout.png?v=6" alt="Haroon Sajid">
   </div>
   <button id="reveal" type="button"><i></i><span id="revealTxt">REVEAL</span></button>
 </section>
@@ -165,7 +165,7 @@ footer{text-align:center;color:var(--mute);padding:34px;font-size:14px;border-to
   <h2 class="reveal"><small>03 / PROJECTS</small>Selected work</h2>
   <div class="grid">
     <!-- Maps are in /images. Click a map to open it full size. -->
-    <div class="glass card feature reveal"><a class="pic" href="images/project-soil-loss-2025.jpg" target="_blank" rel="noopener" title="Open full map"><img src="images/project-soil-loss-2025.jpg" alt="Soil Loss Erosion 2025, Khyber Pakhtunkhwa" loading="lazy"></a><div class="ftxt"><span class="n">FEATURED PROJECT</span><h3>Soil Erosion Assessment (RUSLE)</h3><p>A complete soil-loss study of Khyber Pakhtunkhwa built on the RUSLE model. Each factor was mapped separately: rainfall erosivity (R), soil erodibility (K), slope length and steepness (LS), land cover (C) and conservation practice (P). Together they give soil-loss and soil-loss-status maps for 2015, 2020 and 2025, so erosion can be compared across a decade.</p><p style="margin-top:10px">Final maps: <a href="images/project-soil-loss-2015.jpg" target="_blank" rel="noopener">2015</a> · <a href="images/project-soil-loss-2020.jpg" target="_blank" rel="noopener">2020</a> · <a href="images/project-soil-loss-2025.jpg" target="_blank" rel="noopener">2025</a></p><div class="tags"><em>RUSLE</em><em>Soil erosion</em><em>Raster modelling</em><em>ArcGIS Pro</em><em>2015 · 2020 · 2025</em></div></div></div>
+    <div class="glass card feature reveal"><a class="pic" href="project-soil-loss-2025.jpg" target="_blank" rel="noopener" title="Open full map"><img src="project-soil-loss-2025.jpg" alt="Soil Loss Erosion 2025, Khyber Pakhtunkhwa" loading="lazy"></a><div class="ftxt"><span class="n">FEATURED PROJECT</span><h3>Soil Erosion Assessment (RUSLE)</h3><p>A complete soil-loss study of Khyber Pakhtunkhwa built on the RUSLE model. Each factor was mapped separately: rainfall erosivity (R), soil erodibility (K), slope length and steepness (LS), land cover (C) and conservation practice (P). Together they give soil-loss and soil-loss-status maps for 2015, 2020 and 2025, so erosion can be compared across a decade.</p><p style="margin-top:10px">Final maps: <a href="project-soil-loss-2015.jpg" target="_blank" rel="noopener">2015</a> · <a href="project-soil-loss-2020.jpg" target="_blank" rel="noopener">2020</a> · <a href="project-soil-loss-2025.jpg" target="_blank" rel="noopener">2025</a></p><div class="tags"><em>RUSLE</em><em>Soil erosion</em><em>Raster modelling</em><em>ArcGIS Pro</em><em>2015 · 2020 · 2025</em></div></div></div>
     <div class="glass card animcard reveal"><span class="n">FEATURED PROJECT</span><h3>GIS Animations with Python</h3><p>Animated maps built in Python from real geospatial data: river flow across the Indus basin, the Indus basin growing by elevation, Pakistan's rivers rising and falling, and a 3D terrain flyover of Gilgit from the Copernicus GLO-30 DEM. Each frame is rendered by code, so the same pipeline can be reused for other regions and datasets.</p><ul class="alist"><li><b>Indus river flow</b> through time, from real discharge data</li><li><b>Indus basin growth</b> by elevation</li><li><b>Pakistan's rivers</b> rising and falling, using GloFAS river discharge</li><li><b>Gilgit 3D terrain flyover</b> built on the Copernicus GLO-30 DEM</li></ul><div class="tags"><em>Python</em><em>Animation</em><em>Real GIS data</em><em>3D terrain</em><em>River networks</em></div></div>
     <div class="glass card reveal"><span class="n">PROJECT 01</span><h3>Deforestation in Kalam, Swat</h3><p>Forest-loss change detection for Kalam, District Swat (2017 vs 2025) using true colour, false colour, NDVI and a forest-cover mask.</p><div class="tags"><em>Sentinel-2</em><em>NDVI</em><em>Change detection</em><em>ArcGIS Pro</em></div></div>
     <div class="glass card reveal"><span class="n">PROJECT 02</span><h3>Heat Risk Vulnerability</h3><p>Heat-risk vulnerability maps for 2010–2015 and 2020–2025, plus a change map showing where risk decreased or strongly increased.</p><div class="tags"><em>Remote sensing</em><em>Risk modelling</em><em>ArcGIS Pro</em></div></div>
@@ -204,7 +204,7 @@ footer{text-align:center;color:var(--mute);padding:34px;font-size:14px;border-to
 <footer>© <span id="y"></span> Haroon Sajid · Built with Three.js &amp; Leaflet</footer>
 
 <div id="lb" role="dialog" aria-modal="true" aria-label="Map viewer"><div class="bar2"><div class="cap"><b id="lbT"></b><span id="lbD"></span></div><div style="display:flex;gap:12px;align-items:center"><span class="count" id="lbN"></span><button id="lbX" type="button">CLOSE ✕</button></div></div><div class="stage2"><button class="nv prev" id="lbP" type="button" aria-label="Previous">‹</button><img id="lbI" alt=""><button class="nv next" id="lbF" type="button" aria-label="Next">›</button></div></div>
-<script src="images/portrait-points.js?v=4"></script>
+<script src="portrait-points.js?v=4"></script>
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js"}}</script>
 <script type="module">
@@ -300,7 +300,7 @@ if(PD){
   const n=PD.p.length;
   const bx=new Float32Array(n),by=new Float32Array(n),X=new Float32Array(n),Y=new Float32Array(n),VX=new Float32Array(n),VY=new Float32Array(n);
   const TX=new Float32Array(n),TY=new Float32Array(n),SX=new Float32Array(n),SY=new Float32Array(n),DL=new Float32Array(n),KS=new Float32Array(n);
-  const JX=new Float32Array(n),JY=new Float32Array(n);let sil=null,silA=0,ox=0,oy=0;const cimg=new Image();cimg.src='images/cutout.png?v=6';cimg.onload=()=>{if(W)buildSil()};
+  const JX=new Float32Array(n),JY=new Float32Array(n);let sil=null,silA=0,ox=0,oy=0;const cimg=new Image();cimg.src='cutout.png?v=6';cimg.onload=()=>{if(W)buildSil()};
   const cols=['#4a0a07','#8c1709','#c9260f','#ff4219','#ff7126','#ffbf84'];
   const lists=[[],[],[],[],[],[]];
   for(let i=0;i<n;i++){const q=PD.p[i];bx[i]=q[0];by[i]=q[1];
